@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block main %}
+{% set m = meta() %}
+<h1>USAID's document library, back online</h1>
+<p class="lead">For decades the Development Experience Clearinghouse (DEC) was where USAID kept the record of its work: evaluations, assessments, project reports, strategies and studies from the countries where it worked. Its catalogue and file server stopped serving them in early February 2025. This catalogue puts them back within reach, using the copies saved by the Wayback Machine.</p>
+<form class="q" action="{{ url_for('search') }}">
+<input type="search" name="q" placeholder="Search titles, authors or document IDs, e.g. maternal health Nepal, PN-ADC-673" aria-label="Search" autofocus>
+<button class="btn">Search</button>
+</form>
+<div class="chips"><a href="{{ url_for('search', q='final evaluation') }}">final evaluation</a><a href="{{ url_for('search', q='impact evaluation') }}">impact evaluation</a><a href="{{ url_for('search', q='Afghanistan') }}">Afghanistan</a><a href="{{ url_for('search', q='malaria') }}">malaria</a><a href="{{ url_for('search', q='food security') }}">food security</a><a href="{{ url_for('search', q='quarterly report') }}">quarterly report</a><a href="{{ url_for('search', q='country development cooperation strategy') }}">country strategies</a><a href="{{ url_for('search', q='Haiti earthquake') }}">Haiti earthquake</a></div>
+<div class="cards">
+<div class="card"><b>{{ m.total|n }}</b><span>documents in the catalogue, with USAID's own document ID</span></div>
+<div class="card"><b>{{ m.pdf|n }}</b><span>with the file saved in the Wayback Machine ({{ m.gb }} GB)</span></div>
+<div class="card"><b>{{ m.pdf_after|n }}</b><span>of those saved between Jan 21 and Feb 4, 2025, just before the library went offline</span></div>
+<div class="card"><b>{{ m.nopdf|n }}</b><span>catalogued, but no copy of the file found in the Wayback Machine</span></div>
+</div>
+<h2>A few documents from the library</h2>
+<ul class="res">
+{% for r in picks %}{% include "_row.html" %}{% endfor %}
+</ul>
+<p class="sans" style="font-size:14px"><a href="{{ url_for('home') }}">Show others</a> · <a href="{{ url_for('browse') }}">Browse by document ID</a></p>
+{% endblock %}

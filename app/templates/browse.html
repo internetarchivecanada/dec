@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Browse · DEC Rebuilt{% endblock %}
+{% block main %}
+<h1>Browse by document ID</h1>
+{% if not series %}
+<p class="lead">The library gave every document an ID. IDs that start with the same letters were numbered in the same series, and each series is listed from its highest number down.</p>
+<table><tr><th style="width:auto">Series</th><th style="width:auto">Documents</th><th style="width:auto">With a saved file</th></tr>
+{% for gr in groups %}<tr><td><a href="{{ url_for('browse', s=gr.s|upper) }}"><code>{{ gr.s|upper }}</code></a></td><td>{{ gr.n|n }}</td><td>{{ gr.p|n }}</td></tr>{% endfor %}
+</table>
+{% else %}
+<p class="sans"><a href="{{ url_for('browse') }}">All series</a> › <code>{{ series|upper }}</code> · {{ total|n }} documents</p>
+{% if subs %}<div class="chips">{% for s in subs %}<a href="{{ url_for('browse', s=s.s|upper) }}">{{ s.s|upper }} ({{ s.n|n }})</a>{% endfor %}</div>{% endif %}
+<ul class="res">{% for r in rows %}{% include "_row.html" %}{% endfor %}</ul>
+{% if total > per %}<div class="pager">{% if page > 1 %}<a href="{{ url_for('browse', s=series|upper, page=page-1) }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ ((total + per - 1) // per)|n }}</span>{% if page*per < total %}<a href="{{ url_for('browse', s=series|upper, page=page+1) }}">Next →</a>{% endif %}</div>{% endif %}
+{% endif %}
+{% endblock %}

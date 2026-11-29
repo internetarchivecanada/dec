@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}About · DEC Rebuilt{% endblock %}
+{% block main %}
+{% set m = meta() %}
+<div class="prose">
+<h1>About this rebuild</h1>
+<p class="lead">The Development Experience Clearinghouse (DEC) was USAID's public library of the documents behind its programs. Its catalogue lived at dec.usaid.gov and its files at pdf.usaid.gov. This site rebuilds the catalogue from material the Wayback Machine saved, and opens every file from the Wayback Machine. Wayback Machine Labs at the Internet Archive built it. It is not a USAID website.</p>
+
+<h2>What happened to the original</h2>
+<p>All dates below come from Wayback Machine captures:</p>
+<ul>
+<li>dec.usaid.gov forwarded visitors to its catalogue (<code>/dec/</code>) in every capture up to January 31, 2025 (21:30 UTC). From February 1, 2025 its homepage was a page titled only “U.S. Agency for International Development”.</li>
+<li>The homepage of the file server, pdf.usaid.gov (“Development Experience Clearinghouse | PDF Server”), was last captured on February 3, 2025. Captures from February 9, 2025 show the same “U.S. Agency for International Development” page.</li>
+<li>When we checked on November 29, 2026, neither name existed in DNS (the system that turns names into server addresses).</li>
+</ul>
+<p>We do not know who took the library offline or why, or whether its documents are available somewhere else.</p>
+
+<h2>Where the catalogue comes from</h2>
+<ul>
+<li><b>Document IDs and titles</b> ({{ m.titled|n }} documents): USAID published monthly “DEC Document Usage Statistics” on its data portal, data.usaid.gov, from 2020 to 2024. Each file lists document IDs and titles. The Wayback Machine saved {{ m.usage_files }} of these files, and we combined them. A document appears there only if it was viewed or downloaded in a month the Wayback Machine saved, so the catalogue is large but not complete. Some of the monthly files are identical copies of each other, so we do not show download counts.</li>
+<li><b>Dates and authors</b> ({{ m.cat|n }} documents): read from pages of the older catalogue (dec.usaid.gov/index.cfm) saved between 2006 and 2021. Each document page links to the saved page its details came from.</li>
+<li><b>Files</b> ({{ m.pdf|n }} documents): every PDF at pdf.usaid.gov/pdf_docs/ that the Wayback Machine saved as a real PDF. We use the newest copy saved before January 20, 2025, or, if there is none, the first copy saved after that date. {{ m.pdf_after|n }} files were first saved between January 21 and February 4, 2025, shortly before the file server went offline.</li>
+</ul>
+
+<h2>What is missing</h2>
+<ul>
+<li>{{ m.nopdf|n }} catalogued documents have no saved file in the Wayback Machine. For {{ m.nopdf_listed|n }} of them, USAID's own sitemap of the file server, saved January 17, 2025, still listed the file.</li>
+<li>Subjects, countries, abstracts and document types from the catalogue were not saved in a form we can read. The newer catalogue (2013 on) built its pages in the visitor's browser, so its saved pages hold no details.</li>
+<li>Search covers titles, authors and IDs only, not the text inside the documents.</li>
+<li>File sizes are those of the Wayback Machine's stored copies and are approximate.</li>
+</ul>
+
+<h2>Reusing this</h2>
+<p>The documents are USAID publications. Each document page links to the Wayback Machine copy it uses, so every file and detail can be checked at its source.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.wbmstudio.dec-mirror</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/local/libexec/extdrive-exec</string><string>/usr/local/libexec/extdrive-gate</string><string>/Volumes/8tb-ext</string>
+    <string>/opt/homebrew/bin/python3.12</string><string>-u</string><string>/opt/services/dec/tools/mirror.py</string><string>run</string></array>
+  <key>EnvironmentVariables</key><dict><key>DEC_THREADS</key><string>16</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>UserName</key><string>mark</string>
+  <key>WorkingDirectory</key><string>/opt/services/dec/tools</string>
+  <key>StandardOutPath</key><string>/opt/services/dec/logs/mirror.log</string>
+  <key>StandardErrorPath</key><string>/opt/services/dec/logs/mirror.err</string>
+</dict></plist>

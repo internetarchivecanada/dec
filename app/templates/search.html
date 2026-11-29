@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}{{ q }} · {% endif %}Search · DEC Rebuilt{% endblock %}
+{% block main %}
+<h1>Search the catalogue</h1>
+<form class="q" action="{{ url_for('search') }}">
+<input type="search" name="q" value="{{ q }}" placeholder="Words from the title, an author, or a document ID" aria-label="Search">
+<select name="have" aria-label="Filter"><option value="" {% if not have %}selected{% endif %}>All documents</option><option value="pdf" {% if have=='pdf' %}selected{% endif %}>Only with a saved file</option><option value="nopdf" {% if have=='nopdf' %}selected{% endif %}>Only without a saved file</option></select>
+<button class="btn">Search</button>
+</form>
+{% if q %}
+<p class="sans" style="color:var(--mut);font-size:14px">{{ total|n }} document{{ '' if total == 1 else 's' }} match “{{ q }}”.{% if total > per %} Showing {{ (page-1)*per+1 }}–{{ [page*per, total]|min }}.{% endif %}</p>
+<ul class="res">{% for r in rows %}{% include "_row.html" %}{% endfor %}</ul>
+{% if total > per %}<div class="pager">{% if page > 1 %}<a href="{{ url_for('search', q=q, have=have, page=page-1) }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ ((total + per - 1) // per)|n }}</span>{% if page*per < total and page < 200 %}<a href="{{ url_for('search', q=q, have=have, page=page+1) }}">Next →</a>{% endif %}</div>{% endif %}
+{% else %}
+<p class="lead">Search matches words in the document titles and the authors recorded by the old catalogue, and the start of words (“evaluat” finds evaluation and evaluations). Paste a document ID such as <code>PA00D5QV</code> or <code>PN-ADC-673</code> to go straight to it.</p>
+{% endif %}
+{% endblock %}

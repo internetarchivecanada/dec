@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}DEC Rebuilt{% endblock %}</title>
+<meta name="description" content="A catalogue of USAID's Development Experience Clearinghouse, rebuilt from the Wayback Machine.">
+<style>
+:root{--bg:#f7f5ef;--paper:#fffdf8;--ink:#1f2328;--mut:#5f6368;--line:#dcd6c8;--acc:#7a2e1d;--acc2:#1e4e6e;--ok:#2f6b3a;--warn:#8a5a00;--chip:#efe9dc}
+@media (prefers-color-scheme:dark){:root{--bg:#16171a;--paper:#1d1f23;--ink:#e9e7e1;--mut:#a5a39c;--line:#33363b;--acc:#e59a85;--acc2:#8cc0e6;--ok:#8fd19a;--warn:#e7bc6a;--chip:#2a2c31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Iowan Old Style","Palatino Linotype",Georgia,serif}
+a{color:var(--acc2)}
+.sans,header,nav,form,.meta,.tag,.pager,.btn,footer,table,.notice{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.notice{background:#1f2328;color:#f1efe8;font-size:13px;padding:7px 16px;text-align:center}
+.notice a{color:#f6d38c}
+header{border-bottom:3px double var(--line);background:var(--paper)}
+.hd{max-width:1060px;margin:0 auto;padding:14px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{color:var(--ink);text-decoration:none;display:flex;flex-direction:column;line-height:1.15}
+.brand b{font:700 21px/1.1 "Iowan Old Style",Georgia,serif;letter-spacing:.01em}
+.brand span{font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+nav{margin-left:auto;display:flex;gap:16px;font-size:14px}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--acc)}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:.2em 0 .4em}
+h2{font-size:22px;margin:36px 0 10px}
+.lead{font-size:18.5px;color:var(--mut);max-width:760px}
+form.q{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+form.q input[type=search]{flex:1;min-width:220px;font-size:17px;padding:11px 13px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+form.q select{font-size:15px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:11px 18px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card b{display:block;font:700 26px/1.1 -apple-system,sans-serif}
+.card span{font-size:13.5px;color:var(--mut);font-family:-apple-system,sans-serif}
+ul.res{list-style:none;padding:0;margin:0}
+ul.res li{padding:13px 0;border-bottom:1px solid var(--line)}
+ul.res a.t{font-size:17px;text-decoration:none;color:var(--ink)}
+ul.res a.t:hover{color:var(--acc);text-decoration:underline}
+.meta{font-size:13px;color:var(--mut);margin-top:3px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:6px}
+.tag.ok{color:var(--ok)}.tag.late{color:var(--acc2)}.tag.no{color:var(--warn)}
+code{font:13.5px ui-monospace,Menlo,monospace;background:var(--chip);padding:1px 6px;border-radius:4px}
+.pager{display:flex;gap:10px;align-items:center;margin:20px 0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips a{font:14px -apple-system,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 12px;text-decoration:none;color:var(--ink)}
+.chips a:hover{border-color:var(--acc);color:var(--acc)}
+.prose{max-width:760px}
+.prose li{margin:6px 0}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+footer div{max-width:1060px;margin:0 auto;padding:18px 16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;width:190px}
+</style>
+</head>
+<body>
+<div class="notice">A Wayback Machine Labs rebuild, not a USAID website. The Clearinghouse stopped serving its documents in February 2025; every file here opens from the Wayback Machine. <a href="{{ url_for('about') }}">About</a></div>
+<header><div class="hd">
+<a class="brand" href="{{ url_for('home') }}"><span>Development Experience</span><b>Clearinghouse, rebuilt</b></a>
+<nav><a href="{{ url_for('search') }}">Search</a><a href="{{ url_for('browse') }}">Browse</a><a href="{{ url_for('about') }}">About</a></nav>
+</div></header>
+<main>{% block main %}{% endblock %}</main>
+<footer><div>Built by Wayback Machine Labs at the Internet Archive from Wayback Machine captures of dec.usaid.gov, pdf.usaid.gov and data.usaid.gov. Titles and IDs come from USAID's own published files; nothing here was written or changed by us except the page layout.</div></footer>
+</body>
+</html>

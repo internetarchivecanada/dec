@@ -1,0 +1,2 @@
+<li><a class="t" href="{{ url_for('doc', code=r.code|upper) }}">{{ r.title or '(no title recorded)' }}</a>
+<div class="meta">{% if r.pdf_when == 'before' %}<span class="tag ok">File saved</span>{% elif r.pdf_when == 'after' %}<span class="tag late">File saved {{ r.pdf_ts|d }}</span>{% else %}<span class="tag no">No saved file</span>{% endif %}<code>{{ r.docid }}</code>{% if r.cat_date %} · {{ r.cat_date }}{% endif %}{% if r.cat_creator %} · {{ r.cat_creator }}{% endif %}{% if r.pdf_len %} · {{ r.pdf_len|mb }}{% endif %}</div></li>

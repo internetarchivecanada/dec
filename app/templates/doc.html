@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ r.title[:90] or r.docid }} · DEC Rebuilt{% endblock %}
+{% block main %}
+<p class="sans" style="font-size:13px;color:var(--mut);margin:0">Document <code>{{ r.docid }}</code></p>
+<h1 style="font-size:clamp(22px,3.2vw,32px)">{{ r.title or '(no title recorded)' }}</h1>
+{% if r.pdf_url %}
+<p style="display:flex;gap:10px;flex-wrap:wrap" class="sans">
+<a class="btn" href="{{ wb(r.pdf_ts, r.pdf_url) }}" target="_blank" rel="noopener">Open the document</a>
+<a class="btn alt" href="{{ wb(r.pdf_ts, r.pdf_url, raw=True) }}" download>Download the file</a>
+</p>
+<p class="sans" style="font-size:14px;color:var(--mut)">Saved by the Wayback Machine on {{ r.pdf_ts|d }}{% if r.pdf_when == 'after' %}, after January 20, 2025 and before the file server went offline{% endif %}. About {{ r.pdf_len|mb }}. <a href="https://web.archive.org/web/*/{{ r.pdf_url }}" target="_blank" rel="noopener">All captures of this file</a>.</p>
+{% else %}
+<p class="sans" style="background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--warn);padding:12px 14px;border-radius:6px;max-width:760px">The Wayback Machine has no saved copy of this document's file{% if r.listed %}, although USAID listed it in its file server's sitemap on {{ r.listed|d }}{% endif %}. <a href="https://web.archive.org/web/*/pdf.usaid.gov/pdf_docs/{{ r.code|upper }}*" target="_blank" rel="noopener">Check the Wayback Machine yourself</a>.</p>
+{% endif %}
+<h2>Catalogue details</h2>
+<table>
+<tr><th>Document ID</th><td><code>{{ r.docid }}</code></td></tr>
+<tr><th>Title</th><td>{{ r.title or '—' }}</td></tr>
+{% if r.cat_date %}<tr><th>Date</th><td>{{ r.cat_date }}</td></tr>{% endif %}
+{% if r.cat_creator %}<tr><th>Author or organization</th><td>{{ r.cat_creator }}</td></tr>{% endif %}
+<tr><th>Original address</th><td><code style="word-break:break-all">https://pdf.usaid.gov/pdf_docs/{{ r.code|upper }}.pdf</code></td></tr>
+<tr><th>Where these details come from</th><td class="sans" style="font-size:14px">{% if r.in_usage %}Title and ID from USAID's “DEC Document Usage Statistics” files on data.usaid.gov (2020–2024), as saved by the Wayback Machine.{% endif %}{% if r.cat_via %} {% if r.cat_date or r.cat_creator %}Date and author from{% else %}Also listed on{% endif %} the old catalogue page <a href="{{ wb(r.cat_ts, r.cat_via) }}" target="_blank" rel="noopener">saved {{ r.cat_ts|d }}</a>.{% endif %}{% if not r.in_usage and not r.cat_via %}Only the file itself; no catalogue record found.{% endif %}</td></tr>
+</table>
+<p class="sans" style="margin-top:22px;font-size:14px"><a href="{{ url_for('search', q=(r.title.split(':')[0] if r.title else r.docid)[:80]) }}">Find similar titles</a> · <a href="{{ url_for('browse', s=r.code[:3]) }}">Nearby document IDs</a></p>
+{% endblock %}
