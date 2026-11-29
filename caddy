@@ -1,0 +1,6 @@
+redir /dec /dec/
+handle_path /dec/* {
+	reverse_proxy 127.0.0.1:8397 {
+		header_up X-Forwarded-Prefix /dec
+	}
+}
