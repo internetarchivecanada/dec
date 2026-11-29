@@ -26,7 +26,7 @@
 <ul>
 <li>{{ m.nopdf|n }} catalogued documents have no saved file in the Wayback Machine. For {{ m.nopdf_listed|n }} of them, USAID's own sitemap of the file server, saved January 17, 2025, still listed the file.</li>
 <li>Subjects, countries, abstracts and document types from the catalogue were not saved in a form we can read. The newer catalogue (2013 on) built its pages in the visitor's browser, so its saved pages hold no details.</li>
-<li>Search covers titles, authors and IDs only, not the text inside the documents.</li>
+<li>Searching inside the documents covers the files read so far ({{ text_progress()|n }} of {{ m.pdf|n }}). We are copying every saved file from the Wayback Machine and reading its text, which takes a few days. Text comes from the files themselves (up to about 400,000 characters each); scanned pages without a text layer cannot be searched yet.</li>
 <li>File sizes are those of the Wayback Machine's stored copies and are approximate.</li>
 </ul>
 

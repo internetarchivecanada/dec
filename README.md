@@ -15,4 +15,9 @@ material only. Live (unlisted) at https://wayback-labs.sf.archive.org/dec/ — s
 (launchd job `com.wbmstudio.dec-mirror`, `launchd-mirror.plist`, runs through extdrive-gate). Resumable; state in
 `mirror.db` next to the files. `python3 tools/mirror.py status` shows progress.
 
-Data (`src/`, `dec.db`, the mirror) is not in this repo.
+`tools/extract.py` (job `com.wbmstudio.dec-extract`, `launchd-extract.plist`) reads each mirrored file: page count,
+text (pdftotext, up to 400k characters, into FTS5 `text.db`) and a first-page thumbnail (`thumbs/`). The app uses them
+for "Inside the documents" search, thumbnails and page counts as they arrive. The app itself now starts through
+extdrive-gate (`launchd.plist`), since it reads `/Volumes/8tb-ext/data/dec`.
+
+Data (`src/`, `dec.db`, the mirror, `text.db`, thumbnails) is not in this repo.

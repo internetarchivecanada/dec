@@ -2,7 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>com.wbmstudio.dec</string>
-  <key>ProgramArguments</key><array><string>/opt/services/dec/run.sh</string></array>
+  <key>ProgramArguments</key><array>
+    <string>/usr/local/libexec/extdrive-exec</string><string>/usr/local/libexec/extdrive-gate</string><string>/Volumes/8tb-ext</string>
+    <string>/bin/bash</string><string>/opt/services/dec/run.sh</string></array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
   <key>ThrottleInterval</key><integer>10</integer>

@@ -1,9 +1,12 @@
 """DEC rebuilt: a catalogue of USAID's Development Experience Clearinghouse from Wayback Machine material.
 Flask + SQLite (FTS5). Served under a path prefix (X-Forwarded-Prefix)."""
 import json, os, re, sqlite3, threading
-from flask import Flask, render_template, request, abort, redirect, g, url_for
+from markupsafe import Markup, escape
+from flask import Flask, render_template, request, abort, redirect, g, url_for, send_file
 
 DB = os.environ.get("DEC_DB", os.path.join(os.path.dirname(__file__), "..", "dec.db"))
+DATA = os.environ.get("DEC_DATA", "/Volumes/8tb-ext/data/dec")
+TEXTDB = os.path.join(DATA, "text.db")
 app = Flask(__name__)
 PER = 50
 
@@ -29,6 +32,37 @@ def db():
         c = _local.c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, check_same_thread=False)
         c.row_factory = sqlite3.Row
     return c
+
+
+def tdb():
+    """Text and thumbnails read from the mirrored files (may be absent or still growing)."""
+    c = getattr(_local, "t", None)
+    if c is None and os.path.exists(TEXTDB):
+        c = _local.t = sqlite3.connect(f"file:{TEXTDB}?mode=ro", uri=True, check_same_thread=False, timeout=10)
+        c.row_factory = sqlite3.Row
+    return c
+
+
+def text_progress():
+    c = tdb()
+    if not c:
+        return 0
+    try:
+        return c.execute("select count(*) from doc where chars > 0").fetchone()[0]
+    except sqlite3.Error:
+        return 0
+
+
+def extra(codes):
+    """{code: row} with pages and thumb flags for these codes."""
+    c = tdb()
+    if not c or not codes:
+        return {}
+    try:
+        q = ",".join("?" * len(codes))
+        return {r["code"]: r for r in c.execute(f"select code, pages, thumb from doc where code in ({q})", list(codes))}
+    except sqlite3.Error:
+        return {}
 
 
 _meta = None
@@ -67,7 +101,7 @@ def wb(ts, url, raw=False):
     return f"https://web.archive.org/web/{ts}{'id_' if raw else ''}/{url}"
 
 
-app.jinja_env.globals.update(wb=wb, meta=meta)
+app.jinja_env.globals.update(wb=wb, meta=meta, text_progress=text_progress)
 
 
 def fts_query(q):
@@ -86,7 +120,7 @@ FILTERS = {"": "", "pdf": "and d.pdf_url is not null", "nopdf": "and d.pdf_url i
 def home():
     picks = db().execute("select * from docs where pdf_url is not null and title<>'' and rowid in "
                          "(select abs(random()) % (select max(rowid) from docs) from docs limit 40) limit 8").fetchall()
-    return render_template("home.html", picks=picks)
+    return render_template("home.html", picks=picks, ex=extra([r["code"] for r in picks]))
 
 
 @app.route("/search")
@@ -96,8 +130,25 @@ def search():
     if have not in FILTERS:
         have = ""
     page = max(1, min(200, int(request.args.get("page", 1) or 1)))
-    rows, total = [], 0
-    if q:
+    inside = request.args.get("in") == "text"
+    rows, total, snips = [], 0, {}
+    if q and inside and tdb():
+        fq = fts_query(q)
+        try:
+            hits = tdb().execute("select code, snippet(body, 1, char(1), char(2), ' … ', 18) s from body where body match ? "
+                                 "order by rank limit ? offset ?", (fq, PER, (page - 1) * PER)).fetchall()
+            total = tdb().execute("select count(*) from (select 1 from body where body match ? limit 10000)", (fq,)).fetchone()[0]
+        except sqlite3.OperationalError:
+            hits = []
+        for h in hits:
+            t = re.sub(r"[.·_\-–—=*]{4,}", " … ", h["s"])
+            t = re.sub(r"\s+", " ", t)
+            snips[h["code"]] = Markup(str(escape(t)).replace("\x01", "<mark>").replace("\x02", "</mark>"))
+        if hits:
+            qm = ",".join("?" * len(hits))
+            byc = {r["code"]: r for r in db().execute(f"select * from docs where code in ({qm})", [h["code"] for h in hits])}
+            rows = [byc[h["code"]] for h in hits if h["code"] in byc]
+    elif q:
         code = re.sub(r"[^a-z0-9]", "", q.lower())
         exact = db().execute("select code from docs where code=?", (code,)).fetchone() if 5 <= len(code) <= 14 else None
         if exact and page == 1 and not have:
@@ -111,7 +162,8 @@ def search():
                                     f"order by bm25(fts, 10.0, 5.0, 1.0) limit ? offset ?", (fq, PER, (page - 1) * PER)).fetchall()
             except sqlite3.OperationalError:
                 rows, total = [], 0
-    return render_template("search.html", q=q, have=have, rows=rows, total=total, page=page, per=PER)
+    return render_template("search.html", q=q, have=have, rows=rows, total=total, page=page, per=PER, inside=inside,
+                           snips=snips, ex=extra([r["code"] for r in rows]))
 
 
 @app.route("/doc/<code>")
@@ -122,7 +174,7 @@ def doc(code):
         abort(404)
     if code != c.upper():
         return redirect(url_for("doc", code=c.upper()), 301)
-    return render_template("doc.html", r=r)
+    return render_template("doc.html", r=r, x=extra([r["code"]]).get(r["code"]))
 
 
 @app.route("/browse")
@@ -142,7 +194,18 @@ def browse():
                         (series + "%", PER, (page - 1) * PER)).fetchall()
     subs = db().execute("select substr(code,1,?) s, count(*) n from docs where code like ? group by 1 order by 1 desc",
                         (len(series) + 1, series + "%")).fetchall() if len(series) < 4 else []
-    return render_template("browse.html", series=series, rows=rows, total=total, page=page, per=PER, subs=subs)
+    return render_template("browse.html", series=series, rows=rows, total=total, page=page, per=PER, subs=subs,
+                           ex=extra([r["code"] for r in rows]))
+
+
+@app.route("/thumb/<code>.jpg")
+def thumb(code):
+    c = re.sub(r"[^a-z0-9]", "", code.lower())
+    p = os.path.join(DATA, "thumbs", c[:4], c.upper() + ".jpg")
+    if not c or not os.path.exists(p):
+        abort(404)
+    r = send_file(p, mimetype="image/jpeg", max_age=86400 * 30)
+    return r
 
 
 @app.route("/about")
