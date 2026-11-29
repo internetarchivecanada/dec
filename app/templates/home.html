@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block main %}
 {% set m = meta() %}
+<figure class="orig" style="margin-top:0"><img src="{{ url_for('static', filename='orig/slide-search.jpg') }}" alt="People working on laptops, with the DEC's caption: Search a half-century of U.S. international aid records" width="1062" height="350"><figcaption>{{ ORIG['slide-search'][0] }} · <a href="{{ ORIG['slide-search'][1] }}" target="_blank" rel="noopener">source</a></figcaption></figure>
 <h1>USAID's document library, back online</h1>
 <p class="lead">For decades the Development Experience Clearinghouse (DEC) was where USAID kept the record of its work: evaluations, assessments, project reports, strategies and studies from the countries where it worked. Its catalogue and file server stopped serving them in early February 2025. This catalogue puts them back within reach, using the copies saved by the Wayback Machine.</p>
 <form class="q" action="{{ url_for('search') }}">
@@ -19,4 +20,8 @@
 {% for r in picks %}{% include "_row.html" %}{% endfor %}
 </ul>
 <p class="sans" style="font-size:14px"><a href="{{ url_for('home') }}">Show others</a> · <a href="{{ url_for('browse') }}">Browse by document ID</a></p>
+<h2>From the DEC's last homepage</h2>
+<p class="sans" style="font-size:14.5px;color:var(--mut);max-width:760px">These feature panels were on dec.usaid.gov when the Wayback Machine saved it on January 16, 2025. They led to parts of the DEC that are no longer online; they are shown here as they were.</p>
+<div class="gal">{% for k in ['tile-usaid-evaluations','tile-peer-review','tile-dec-express','tile-pandemic-response'] %}<figure><img src="{{ url_for('static', filename='orig/' ~ k ~ '.jpg') }}" alt="DEC homepage panel: {{ ORIG[k][0] }}" width="471" height="360" loading="lazy"></figure>{% endfor %}</div>
+<p class="credit"><a href="{{ ORIG['tile-usaid-evaluations'][1] }}" target="_blank" rel="noopener">See the DEC homepage as saved on January 16, 2025</a></p>
 {% endblock %}

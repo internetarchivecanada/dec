@@ -6,13 +6,16 @@
 <h1>About this rebuild</h1>
 <p class="lead">The Development Experience Clearinghouse (DEC) was USAID's public library of the documents behind its programs. Its catalogue lived at dec.usaid.gov and its files at pdf.usaid.gov. This site rebuilds the catalogue from material the Wayback Machine saved, and opens every file from the Wayback Machine. Wayback Machine Labs at the Internet Archive built it. It is not a USAID website.</p>
 
+<figure class="orig"><img src="{{ url_for('static', filename='orig/slide-what-is-dec.jpg') }}" alt="A crowd raising hands, with the DEC's caption: What is the Development Experience Clearinghouse?" width="1062" height="350"><figcaption>{{ ORIG['slide-what-is-dec'][0] }} · <a href="{{ ORIG['slide-what-is-dec'][1] }}" target="_blank" rel="noopener">source</a></figcaption></figure>
 <h2>What happened to the original</h2>
 <p>All dates below come from Wayback Machine captures:</p>
 <ul>
+<li>From at least September 19, 2024, the first slide on the DEC homepage was a “DEC Maintenance Notice” reading “The DEC is currently experiencing technical difficulties. We apologize for the inconvenience.” It was still first on January 16, 2025.</li>
 <li>dec.usaid.gov forwarded visitors to its catalogue (<code>/dec/</code>) in every capture up to January 31, 2025 (21:30 UTC). From February 1, 2025 its homepage was a page titled only “U.S. Agency for International Development”.</li>
 <li>The homepage of the file server, pdf.usaid.gov (“Development Experience Clearinghouse | PDF Server”), was last captured on February 3, 2025. Captures from February 9, 2025 show the same “U.S. Agency for International Development” page.</li>
 <li>When we checked on November 29, 2026, neither name existed in DNS (the system that turns names into server addresses).</li>
 </ul>
+<figure class="orig"><img src="{{ url_for('static', filename='orig/slide-maintenance.jpg') }}" alt="The DEC Maintenance slide" width="1062" height="341"><figcaption>{{ ORIG['slide-maintenance'][0] }} · <a href="{{ ORIG['slide-maintenance'][1] }}" target="_blank" rel="noopener">source</a></figcaption></figure>
 <p>We do not know who took the library offline or why, or whether its documents are available somewhere else.</p>
 
 <h2>Where the catalogue comes from</h2>
@@ -29,6 +32,9 @@
 <li>Searching inside the documents covers the files read so far ({{ text_progress()|n }} of {{ m.pdf|n }}). We are copying every saved file from the Wayback Machine and reading its text, which takes a few days. Text comes from the files themselves (up to about 400,000 characters each); scanned pages without a text layer cannot be searched yet.</li>
 <li>File sizes are those of the Wayback Machine's stored copies and are approximate.</li>
 </ul>
+
+<h2>The graphics</h2>
+<p>The logo and pictures on this site are the DEC's own, copied from Wayback Machine captures of dec.usaid.gov: the logo the DEC used from 2007 to 2012 (<a href="{{ ORIG['logo'][1] }}" target="_blank" rel="noopener">source</a>), and slides and panels from its homepage between 2022 and January 2025. Each one links to the capture it came from. The DEC's last pages carried USAID's own logo, which we leave out because this is not a USAID website.</p>
 
 <h2>Reusing this</h2>
 <p>The documents are USAID publications. Each document page links to the Wayback Machine copy it uses, so every file and detail can be checked at its source.</p>

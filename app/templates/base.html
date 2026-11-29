@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}DEC Rebuilt{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='orig/dec-logo.png') }}">
 <meta name="description" content="A catalogue of USAID's Development Experience Clearinghouse, rebuilt from the Wayback Machine.">
 <style>
 :root{--bg:#f7f5ef;--paper:#fffdf8;--ink:#1f2328;--mut:#5f6368;--line:#dcd6c8;--acc:#7a2e1d;--acc2:#1e4e6e;--ok:#2f6b3a;--warn:#8a5a00;--chip:#efe9dc}
@@ -16,9 +17,15 @@ a{color:var(--acc2)}
 .notice a{color:#f6d38c}
 header{border-bottom:3px double var(--line);background:var(--paper)}
 .hd{max-width:1060px;margin:0 auto;padding:14px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.brand{color:var(--ink);text-decoration:none;display:flex;flex-direction:column;line-height:1.15}
-.brand b{font:700 21px/1.1 "Iowan Old Style",Georgia,serif;letter-spacing:.01em}
-.brand span{font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.brand{color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:12px;line-height:1.15}
+.brand img{background:#fff;border-radius:6px;padding:2px 4px;display:block}
+.brand .rb{font:600 12px/1.25 -apple-system,sans-serif;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;border-left:2px solid var(--line);padding-left:12px}
+figure.orig{margin:22px 0}
+figure.orig img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
+figcaption,.credit{font:12.5px/1.4 -apple-system,sans-serif;color:var(--mut);margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.gal figure{margin:0}
+.gal img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
 nav{margin-left:auto;display:flex;gap:16px;font-size:14px}
 nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--acc)}
 main{max-width:1060px;margin:0 auto;padding:24px 16px 64px}
@@ -65,7 +72,7 @@ th{color:var(--mut);font-weight:600;width:190px}
 <body>
 <div class="notice">A Wayback Machine Labs rebuild, not a USAID website. The Clearinghouse stopped serving its documents in February 2025; every file here opens from the Wayback Machine. <a href="{{ url_for('about') }}">About</a></div>
 <header><div class="hd">
-<a class="brand" href="{{ url_for('home') }}"><span>Development Experience</span><b>Clearinghouse, rebuilt</b></a>
+<a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='orig/dec-logo.png') }}" alt="Development Experience Clearinghouse" width="153" height="64"><span class="rb">Rebuilt from the<br>Wayback Machine</span></a>
 <nav><a href="{{ url_for('search') }}">Search</a><a href="{{ url_for('browse') }}">Browse</a><a href="{{ url_for('about') }}">About</a></nav>
 </div></header>
 <main>{% block main %}{% endblock %}</main>

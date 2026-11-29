@@ -101,7 +101,22 @@ def wb(ts, url, raw=False):
     return f"https://web.archive.org/web/{ts}{'id_' if raw else ''}/{url}"
 
 
-app.jinja_env.globals.update(wb=wb, meta=meta, text_progress=text_progress)
+# Graphics from the original DEC, each with the Wayback Machine capture it was copied from.
+WBH = "https://web.archive.org/web/"
+ORIG = {
+    "logo": ("DEC logo, used on dec.usaid.gov 2007–2012", WBH + "20120211153830/http://dec.usaid.gov/images/dec_logo.gif"),
+    "slide-search": ("“Search a half-century of U.S. international aid records”: a slide in the DEC homepage slideshow (list saved Sept 19, 2024)",
+                     WBH + "20240919164505/https://dec.usaid.gov/dec/home/carousel/images.json"),
+    "slide-what-is-dec": ("“What is the Development Experience Clearinghouse (aka the DEC)?”: a slide in the DEC homepage slideshow (list saved Sept 19, 2024)",
+                          WBH + "20240919164505/https://dec.usaid.gov/dec/home/carousel/images.json"),
+    "slide-maintenance": ("“DEC Maintenance Notice”: homepage slide, first in the slideshow on Sept 19, 2024 and Jan 16, 2025",
+                          WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
+    "tile-dec-express": ("DEC Express (subscription)", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
+    "tile-peer-review": ("Peer Reviewed Publications", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
+    "tile-usaid-evaluations": ("USAID Evaluations", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
+    "tile-pandemic-response": ("Pandemic Response", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
+}
+app.jinja_env.globals.update(wb=wb, meta=meta, text_progress=text_progress, ORIG=ORIG)
 
 
 def fts_query(q):
