@@ -20,4 +20,9 @@ text (pdftotext, up to 400k characters, into FTS5 `text.db`) and a first-page th
 for "Inside the documents" search, thumbnails and page counts as they arrive. The app itself now starts through
 extdrive-gate (`launchd.plist`), since it reads `/Volumes/8tb-ext/data/dec`.
 
+`tools/ocr.py` (job `com.wbmstudio.dec-ocr`, `launchd-ocr.plist`, nice 10, 4 processes) reads scanned files (under 100
+characters of text a page) with Tesseract at 200 dpi, up to 200 pages a file. If OCR finds more text than the text
+layer, it replaces that file's text in `text.db` (table `ocr` records every file tried). `python3 ocr.py status`;
+`python3 ocr.py one CODE` tests one file without saving.
+
 Data (`src/`, `dec.db`, the mirror, `text.db`, thumbnails) is not in this repo.

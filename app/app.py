@@ -53,6 +53,20 @@ def text_progress():
         return 0
 
 
+def ocr_progress():
+    """(files read by OCR whose text is now searchable, files still waiting); (0, 0) before the OCR job starts."""
+    c = tdb()
+    if not c:
+        return (0, 0)
+    try:
+        used = c.execute("select count(*) from ocr where used=1").fetchone()[0]
+        wait = c.execute("select count(*) from doc d left join ocr o on o.code=d.code "
+                         "where o.code is null and d.pages>0 and d.chars < d.pages*100").fetchone()[0]
+        return (used, wait)
+    except sqlite3.Error:
+        return (0, 0)
+
+
 def extra(codes):
     """{code: row} with pages and thumb flags for these codes."""
     c = tdb()
@@ -116,7 +130,7 @@ ORIG = {
     "tile-usaid-evaluations": ("USAID Evaluations", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
     "tile-pandemic-response": ("Pandemic Response", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
 }
-app.jinja_env.globals.update(wb=wb, meta=meta, text_progress=text_progress, ORIG=ORIG)
+app.jinja_env.globals.update(wb=wb, meta=meta, text_progress=text_progress, ocr_progress=ocr_progress, ORIG=ORIG)
 
 
 def fts_query(q):
