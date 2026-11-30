@@ -9,7 +9,7 @@ Machine may answer with a redirect to a nearby capture of the same address; we f
 A copy is kept only if it is not an HTML page and its length matches Content-Length when one is given.
 Files: $DEC_DATA/files/<first 4 letters of code>/<CODE>.pdf ; state: $DEC_DATA/mirror.db
 """
-import os, sys, time, sqlite3, threading, hashlib, random, re, urllib.request, urllib.error, http.client
+import gzip, os, sys, time, sqlite3, threading, hashlib, random, re, urllib.request, urllib.error, http.client
 from concurrent.futures import ThreadPoolExecutor
 
 DATA = os.environ.get("DEC_DATA", "/Volumes/8tb-ext/data/dec")
@@ -85,6 +85,11 @@ def one(row):
     c = conn()
     try:
         body, got = fetch(ts, url)
+        if body[:2] == b"\x1f\x8b":  # some captures are stored still gzip-compressed
+            try:
+                body = gzip.decompress(body)
+            except Exception:
+                pass
         head = body[:512].lstrip().lower()
         if head.startswith(b"<!doctype html") or head.startswith(b"<html") or b"<head" in head[:200]:
             raise IOError("got an HTML page")
