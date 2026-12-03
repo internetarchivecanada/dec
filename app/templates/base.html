@@ -68,8 +68,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--mut);font-weight:600;width:190px}
 </style>
-</head>
+{{ rebuilt_css }}</head>
 <body>
+{{ rebuilt_strip }}
 <div class="notice">A Wayback Machine Labs rebuild, not a USAID website. The Clearinghouse stopped serving its documents in February 2025; every file here opens from the Wayback Machine. <a href="{{ url_for('about') }}">About</a></div>
 <header><div class="hd">
 <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='orig/dec-logo.png') }}" alt="Development Experience Clearinghouse" width="153" height="64"><span class="rb">Rebuilt from the<br>Wayback Machine</span></a>

@@ -1,0 +1,113 @@
+"""The "USAID, Rebuilt" strip: one slim bar at the top of every page of every USAID rebuild.
+
+It links back to the hub (/usaid-rebuilt/), lists every rebuilt site in a menu, and links to the search across
+all of them.
+
+This file belongs to the usaid-rebuilt repo (shared/rebuilt_strip.py). Every rebuild carries an identical copy.
+To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a copy.
+
+    import rebuilt_strip
+    rebuilt_strip.css_tag()        # a <style> element for the page's <head>
+    rebuilt_strip.html("dec")      # the bar, for the top of <body>; "dec" marks the current site
+    rebuilt_strip.inject(page_html, "usaid-www")   # add both to a page we did not write
+"""
+
+import html as _html
+import re as _re
+
+VERSION = "1"
+HUB = "/usaid-rebuilt/"
+SEARCH = HUB + "search/"
+
+# (heading, [(service name on the studio, short name shown in the menu)])
+GROUPS = [
+    (
+        "The websites",
+        [
+            ("usaid", "USAID Website Explorer"),
+            ("usaid-www", "USAID.gov as of January 19, 2025"),
+            ("usaid-archives", "USAID’s 2012–2017 and 2017–2020 websites"),
+            ("neglecteddiseases", "NeglectedDiseases.gov"),
+        ],
+    ),
+    (
+        "Document libraries",
+        [
+            ("dec", "Development Experience Clearinghouse (document library)"),
+            ("ecd", "Environmental Compliance Database"),
+        ],
+    ),
+    (
+        "Data and dashboards",
+        [
+            ("usaid-ddl", "Development Data Library"),
+            ("usaid-results", "Dollars to Results"),
+            ("usaid-roadmaps", "Country Roadmaps"),
+            ("usaid-idea", "IDEA: International Data and Economic Analysis"),
+        ],
+    ),
+]
+SITES = [key for _, items in GROUPS for key, _ in items]
+
+# Every rule starts with #ur-strip, and the first one rolls back whatever the host page's own style sheet says
+# about links, lists and so on, so the bar looks the same on our own templates and on captured USAID pages.
+CSS = """
+#ur-strip,#ur-strip *{all:revert;box-sizing:border-box}
+#ur-strip{display:block;position:relative;z-index:100000;margin:0;padding:0;background:#14213d;color:#fff;border-bottom:1px solid #3a4763;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none}
+#ur-strip .ur-in{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;max-width:1180px;margin:0 auto;padding:3px 16px}
+#ur-strip a,#ur-strip summary{color:#fff;font:inherit;padding:4px 0;min-height:24px}
+#ur-strip a{text-decoration:none;display:inline-block}
+#ur-strip a:hover,#ur-strip summary:hover{text-decoration:underline}
+#ur-strip a:focus-visible,#ur-strip summary:focus-visible{outline:2px solid #ffd166;outline-offset:2px;border-radius:2px}
+#ur-strip .ur-home{font-weight:700}
+#ur-strip .ur-tag{color:#c9d3e6;margin:0;flex:1 1 auto}
+#ur-strip details{position:static;margin:0}
+#ur-strip summary{cursor:pointer;list-style-position:inside}
+#ur-strip .ur-panel{position:absolute;right:16px;top:100%;width:min(430px,calc(100vw - 32px));margin:0;padding:6px 18px 14px;background:#fff;color:#1d2430;border:1px solid #9aa3b2;border-top:0;border-radius:0 0 6px 6px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+#ur-strip .ur-g{margin:12px 0 2px;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#4d5666}
+#ur-strip ul{list-style:none;margin:0;padding:0}
+#ur-strip li{margin:0;padding:0}
+#ur-strip .ur-panel a{color:#0b4f8a;display:block;padding:4px 0}
+#ur-strip .ur-panel a:focus-visible{outline-color:#0b4f8a}
+#ur-strip .ur-panel a[aria-current]{color:#1d2430;font-weight:700}
+#ur-strip .ur-here{font-weight:400;color:#4d5666}
+#ur-strip .ur-all{margin:12px 0 0;padding:10px 0 0;border-top:1px solid #d5d9e0}
+@media (max-width:720px){#ur-strip .ur-tag{display:none}#ur-strip .ur-in{justify-content:space-between}}
+@media print{#ur-strip{display:none}}
+"""
+
+
+def css_tag():
+    return '<style id="ur-strip-css">' + CSS.replace("\n", "") + "</style>"
+
+
+def html(here=""):
+    """The bar. `here` is the studio service name of the site the page belongs to ("" on a page of no rebuild)."""
+    e = _html.escape
+    out = [
+        '<nav id="ur-strip" aria-label="USAID, Rebuilt" data-pagefind-ignore><div class="ur-in">',
+        f'<a class="ur-home" href="{HUB}">USAID, Rebuilt</a>',
+        '<p class="ur-tag">USAID’s websites, rebuilt from the Wayback Machine</p>',
+        '<details><summary>All rebuilt sites</summary><div class="ur-panel">',
+    ]
+    for heading, items in GROUPS:
+        out.append(f'<p class="ur-g">{e(heading)}</p><ul>')
+        for key, name in items:
+            if key == here:
+                out.append(f'<li><a href="/{key}/" aria-current="true">{e(name)} <span class="ur-here">(this site)</span></a></li>')
+            else:
+                out.append(f'<li><a href="/{key}/">{e(name)}</a></li>')
+        out.append("</ul>")
+    out.append(f'<p class="ur-all"><a href="{HUB}">All rebuilt sites on one page</a></p>')
+    out.append(f'</div></details><a class="ur-search" href="{SEARCH}">Search all of them</a></div></nav>')
+    return "".join(out)
+
+
+def inject(page, here=""):
+    """Add the style to <head> and the bar to the top of <body> of a page we did not write (a captured page)."""
+    if 'id="ur-strip"' in page:
+        return page
+    page, n = _re.subn(r"(</head\s*>)", lambda m: css_tag() + m.group(1), page, count=1, flags=_re.I)
+    bar = html(here) if n else css_tag() + html(here)
+    page, n = _re.subn(r"(<body[^>]*>)", lambda m: m.group(1) + bar, page, count=1, flags=_re.I)
+    return page if n else bar + page

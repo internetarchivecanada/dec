@@ -2,12 +2,14 @@
 Flask + SQLite (FTS5). Served under a path prefix (X-Forwarded-Prefix)."""
 import json, os, re, sqlite3, threading
 from markupsafe import Markup, escape
-from flask import Flask, render_template, request, abort, redirect, g, url_for, send_file
+from flask import Flask, render_template, request, abort, redirect, g, url_for, send_file, jsonify
+import rebuilt_strip  # the shared "USAID, Rebuilt" bar; owned by the usaid-rebuilt repo, do not edit the copy here
 
 DB = os.environ.get("DEC_DB", os.path.join(os.path.dirname(__file__), "..", "dec.db"))
 DATA = os.environ.get("DEC_DATA", "/Volumes/8tb-ext/data/dec")
 TEXTDB = os.path.join(DATA, "text.db")
 app = Flask(__name__)
+app.jinja_env.globals.update(rebuilt_css=Markup(rebuilt_strip.css_tag()), rebuilt_strip=Markup(rebuilt_strip.html("dec")))
 PER = 50
 
 
@@ -240,6 +242,35 @@ def thumb(code):
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+
+# ------------------------------------------------------------------ search across all USAID rebuilds
+def found(q, total, results, more, capped=False):
+    """What the search across all rebuilds (/usaid-rebuilt/search/) asks each one for: how many matches (capped: the
+    count stopped there, the real number is higher) and the first few."""
+    r = jsonify(q=q, total=total, capped=capped, more=more, results=results)
+    r.headers["Cache-Control"] = "public, max-age=600"
+    r.headers["X-Robots-Tag"] = "noindex"
+    return r
+
+
+@app.route("/search.json")
+def search_json():
+    q = (request.args.get("q") or "").strip()[:200]
+    fq = fts_query(q)
+    rows, total = [], 0
+    if fq:
+        try:
+            total = db().execute("select count(*) from fts where fts match ?", (fq,)).fetchone()[0]
+            rows = db().execute("select d.* from fts join docs d on d.rowid=fts.rowid where fts match ? "
+                                "order by bm25(fts, 10.0, 5.0, 1.0) limit 5", (fq,)).fetchall()
+        except sqlite3.OperationalError:
+            rows, total = [], 0
+    saved = {"before": "File saved", "after": "File saved", "aiddata": "File saved from AidData's copy"}
+    res = [dict(title=r["title"] or "(no title recorded)", url=url_for("doc", code=r["code"].upper()),
+                note=" · ".join(x for x in (r["docid"], saved.get(r["pdf_when"], "No saved file"), r["cat_date"]) if x))
+           for r in rows]
+    return found(q, total, res, url_for("search", q=q))
 
 
 @app.errorhandler(404)
