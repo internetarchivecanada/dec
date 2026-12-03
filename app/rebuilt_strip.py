@@ -15,7 +15,7 @@ To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a 
 import html as _html
 import re as _re
 
-VERSION = "1"
+VERSION = "2"
 HUB = "/usaid-rebuilt/"
 SEARCH = HUB + "search/"
 
@@ -51,6 +51,8 @@ SITES = [key for _, items in GROUPS for key, _ in items]
 
 # Every rule starts with #ur-strip, and the first one rolls back whatever the host page's own style sheet says
 # about links, lists and so on, so the bar looks the same on our own templates and on captured USAID pages.
+# The focus rings are !important: some captured sites switch every focus ring off with an !important rule of their
+# own (neglecteddiseases.gov does), and a keyboard user must still see where they are in the bar.
 CSS = """
 #ur-strip,#ur-strip *{all:revert;box-sizing:border-box}
 #ur-strip{display:block;position:relative;z-index:100000;margin:0;padding:0;background:#14213d;color:#fff;border-bottom:1px solid #3a4763;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none}
@@ -58,7 +60,7 @@ CSS = """
 #ur-strip a,#ur-strip summary{color:#fff;font:inherit;padding:4px 0;min-height:24px}
 #ur-strip a{text-decoration:none;display:inline-block}
 #ur-strip a:hover,#ur-strip summary:hover{text-decoration:underline}
-#ur-strip a:focus-visible,#ur-strip summary:focus-visible{outline:2px solid #ffd166;outline-offset:2px;border-radius:2px}
+#ur-strip a:focus-visible,#ur-strip summary:focus-visible{outline:2px solid #ffd166 !important;outline-offset:2px !important;border-radius:2px}
 #ur-strip .ur-home{font-weight:700}
 #ur-strip .ur-tag{color:#c9d3e6;margin:0;flex:1 1 auto}
 #ur-strip details{position:static;margin:0}
@@ -68,13 +70,24 @@ CSS = """
 #ur-strip ul{list-style:none;margin:0;padding:0}
 #ur-strip li{margin:0;padding:0}
 #ur-strip .ur-panel a{color:#0b4f8a;display:block;padding:4px 0}
-#ur-strip .ur-panel a:focus-visible{outline-color:#0b4f8a}
+#ur-strip .ur-panel a:focus-visible{outline-color:#0b4f8a !important}
 #ur-strip .ur-panel a[aria-current]{color:#1d2430;font-weight:700}
 #ur-strip .ur-here{font-weight:400;color:#4d5666}
 #ur-strip .ur-all{margin:12px 0 0;padding:10px 0 0;border-top:1px solid #d5d9e0}
 @media (max-width:720px){#ur-strip .ur-tag{display:none}#ur-strip .ur-in{justify-content:space-between}}
 @media print{#ur-strip{display:none}}
 """
+
+
+# The menu opens and closes without this. With it, the menu also closes when Escape is pressed (focus goes back to its
+# button), when focus moves out of it, and on a click outside it, so an open menu never covers the page links a
+# keyboard user tabs to next.
+SCRIPT = (
+    '<script>(function(){var d=document.querySelector("#ur-strip details");if(!d)return;var s=d.querySelector("summary");'
+    'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.open){var i=d.contains(document.activeElement);d.open=false;if(i)s.focus()}});'
+    'd.addEventListener("focusout",function(e){if(d.open&&e.relatedTarget&&!d.contains(e.relatedTarget))d.open=false});'
+    'document.addEventListener("click",function(e){if(d.open&&!d.contains(e.target))d.open=false})})();</script>'
+)
 
 
 def css_tag():
@@ -99,7 +112,7 @@ def html(here=""):
                 out.append(f'<li><a href="/{key}/">{e(name)}</a></li>')
         out.append("</ul>")
     out.append(f'<p class="ur-all"><a href="{HUB}">All rebuilt sites on one page</a></p>')
-    out.append(f'</div></details><a class="ur-search" href="{SEARCH}">Search all of them</a></div></nav>')
+    out.append(f'</div></details><a class="ur-search" href="{SEARCH}">Search all of them</a></div>{SCRIPT}</nav>')
     return "".join(out)
 
 
