@@ -8,7 +8,8 @@
 <button class="btn">Search</button>
 <div class="toggle" style="width:100%"><label><input type="radio" name="in" value="" {% if not inside %}checked{% endif %}> Titles, authors and IDs</label><label><input type="radio" name="in" value="text" {% if inside %}checked{% endif %}> Inside the documents <span style="color:var(--mut)">({{ text_progress()|n }} of {{ meta().pdf|n }} files read so far)</span></label></div>
 </form>
-{% if q %}
+{% if failed %}<p role="alert"><strong>Search could not be run just now. Please try again in a few minutes.</strong></p>
+{% elif q %}
 <p class="sans" style="color:var(--mut);font-size:14px">{% if inside and total >= 10000 %}More than 10,000{% else %}{{ total|n }}{% endif %} document{{ '' if total == 1 else 's' }} {% if inside %}contain{% else %}match{% endif %} “{{ q }}”.{% if total > per %} Showing {{ (page-1)*per+1 }}–{{ [page*per, total]|min }}.{% endif %}</p>
 <ul class="res">{% for r in rows %}{% include "_row.html" %}{% endfor %}</ul>
 {% if total > per %}<div class="pager">{% if page > 1 %}<a href="{{ url_for('search', q=q, have=have, page=page-1, **({'in':'text'} if inside else {})) }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ ((total + per - 1) // per)|n }}</span>{% if page*per < total and page < 200 %}<a href="{{ url_for('search', q=q, have=have, page=page+1, **({'in':'text'} if inside else {})) }}">Next →</a>{% endif %}</div>{% endif %}

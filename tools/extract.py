@@ -64,6 +64,24 @@ def pending(c, limit):
     return rows, left
 
 
+def settle(path, wait=20):
+    """Leave a database as an ordinary file once this job has finished with it.
+
+    The site opens these files read-only, as another user. A file left in write-ahead-log mode cannot be opened that
+    way after the job has gone, because the -shm file it needs goes with the job, and the site then finds nothing.
+    If another program still has the file open, the mode stays as it is and so do its -wal and -shm files, which
+    works too."""
+    if not os.path.exists(path):
+        return
+    try:
+        c = sqlite3.connect(path, timeout=wait)
+        mode = c.execute("pragma journal_mode=delete").fetchone()[0]
+        c.close()
+    except sqlite3.Error as e:
+        mode = "unchanged (%s)" % e
+    print(time.strftime("%F %T"), os.path.basename(path), "journal mode:", mode, flush=True)
+
+
 def run():
     c = tconn()
     while True:
@@ -71,6 +89,8 @@ def run():
         if not rows:
             if left == 0:
                 print(time.strftime("%F %T"), "all extracted", flush=True)
+                c.close()
+                settle(TEXTDB)
                 return
             time.sleep(120)
             continue

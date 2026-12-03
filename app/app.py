@@ -162,7 +162,7 @@ def search():
         have = ""
     page = max(1, min(200, int(request.args.get("page", 1) or 1)))
     inside = request.args.get("in") == "text"
-    rows, total, snips = [], 0, {}
+    rows, total, snips, failed = [], 0, {}, False
     if q and inside and tdb():
         fq = fts_query(q)
         try:
@@ -170,7 +170,8 @@ def search():
                                  "order by rank limit ? offset ?", (fq, PER, (page - 1) * PER)).fetchall()
             total = tdb().execute("select count(*) from (select 1 from body where body match ? limit 10000)", (fq,)).fetchone()[0]
         except sqlite3.OperationalError:
-            hits = []
+            # The text index could not be read. Say so: "0 documents" would claim there is nothing to find.
+            hits, failed = [], True
         for h in hits:
             t = re.sub(r"[.·_\-–—=*]{4,}", " … ", h["s"])
             t = re.sub(r"\s+", " ", t)
@@ -192,9 +193,9 @@ def search():
                 rows = db().execute(f"select d.* from fts join docs d on d.rowid=fts.rowid where fts match ? {FILTERS[have]} "
                                     f"order by bm25(fts, 10.0, 5.0, 1.0) limit ? offset ?", (fq, PER, (page - 1) * PER)).fetchall()
             except sqlite3.OperationalError:
-                rows, total = [], 0
+                rows, total, failed = [], 0, True
     return render_template("search.html", q=q, have=have, rows=rows, total=total, page=page, per=PER, inside=inside,
-                           snips=snips, ex=extra([r["code"] for r in rows]))
+                           snips=snips, failed=failed, ex=extra([r["code"] for r in rows])), (503 if failed else 200)
 
 
 @app.route("/doc/<code>")
@@ -265,7 +266,7 @@ def search_json():
             rows = db().execute("select d.* from fts join docs d on d.rowid=fts.rowid where fts match ? "
                                 "order by bm25(fts, 10.0, 5.0, 1.0) limit 5", (fq,)).fetchall()
         except sqlite3.OperationalError:
-            rows, total = [], 0
+            return jsonify(error="search could not be run"), 503
     saved = {"before": "File saved", "after": "File saved", "aiddata": "File saved from AidData's copy"}
     res = [dict(title=r["title"] or "(no title recorded)", url=url_for("doc", code=r["code"].upper()),
                 note=" · ".join(x for x in (r["docid"], saved.get(r["pdf_when"], "No saved file"), r["cat_date"]) if x))
