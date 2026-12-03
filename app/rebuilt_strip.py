@@ -15,7 +15,7 @@ To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a 
 import html as _html
 import re as _re
 
-VERSION = "2"
+VERSION = "3"
 HUB = "/usaid-rebuilt/"
 SEARCH = HUB + "search/"
 
@@ -49,28 +49,31 @@ GROUPS = [
 ]
 SITES = [key for _, items in GROUPS for key, _ in items]
 
+# The bar is a rust band (#a8431c, the hub's accent colour) with white text: on purpose unlike the near-black notice
+# line most rebuilds show right under it, so the two cannot be taken for one dark band.
 # Every rule starts with #ur-strip, and the first one rolls back whatever the host page's own style sheet says
 # about links, lists and so on, so the bar looks the same on our own templates and on captured USAID pages.
 # The focus rings are !important: some captured sites switch every focus ring off with an !important rule of their
 # own (neglecteddiseases.gov does), and a keyboard user must still see where they are in the bar.
 CSS = """
 #ur-strip,#ur-strip *{all:revert;box-sizing:border-box}
-#ur-strip{display:block;position:relative;z-index:100000;margin:0;padding:0;background:#14213d;color:#fff;border-bottom:1px solid #3a4763;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none}
-#ur-strip .ur-in{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;max-width:1180px;margin:0 auto;padding:3px 16px}
+#ur-strip{display:block;position:relative;z-index:100000;margin:0;padding:0;background:#a8431c;color:#fff;border-bottom:3px solid #6d2a10;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none}
+#ur-strip .ur-in{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;max-width:1180px;margin:0 auto;padding:7px 16px}
 #ur-strip a,#ur-strip summary{color:#fff;font:inherit;padding:4px 0;min-height:24px}
 #ur-strip a{text-decoration:none;display:inline-block}
 #ur-strip a:hover,#ur-strip summary:hover{text-decoration:underline}
-#ur-strip a:focus-visible,#ur-strip summary:focus-visible{outline:2px solid #ffd166 !important;outline-offset:2px !important;border-radius:2px}
-#ur-strip .ur-home{font-weight:700}
-#ur-strip .ur-tag{color:#c9d3e6;margin:0;flex:1 1 auto}
+#ur-strip a:focus-visible,#ur-strip summary:focus-visible{outline:2px solid #fff !important;outline-offset:2px !important;border-radius:2px}
+#ur-strip .ur-home{font-weight:700;font-size:17px}
+#ur-strip .ur-tag{color:#fff3ea;margin:0;flex:1 1 auto}
+#ur-strip summary,#ur-strip .ur-search{font-weight:600}
 #ur-strip details{position:static;margin:0}
 #ur-strip summary{cursor:pointer;list-style-position:inside}
 #ur-strip .ur-panel{position:absolute;right:16px;top:100%;width:min(430px,calc(100vw - 32px));margin:0;padding:6px 18px 14px;background:#fff;color:#1d2430;border:1px solid #9aa3b2;border-top:0;border-radius:0 0 6px 6px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
 #ur-strip .ur-g{margin:12px 0 2px;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#4d5666}
 #ur-strip ul{list-style:none;margin:0;padding:0}
 #ur-strip li{margin:0;padding:0}
-#ur-strip .ur-panel a{color:#0b4f8a;display:block;padding:4px 0}
-#ur-strip .ur-panel a:focus-visible{outline-color:#0b4f8a !important}
+#ur-strip .ur-panel a{color:#7a2f12;display:block;padding:4px 0;font-weight:400}
+#ur-strip .ur-panel a:focus-visible{outline-color:#7a2f12 !important}
 #ur-strip .ur-panel a[aria-current]{color:#1d2430;font-weight:700}
 #ur-strip .ur-here{font-weight:400;color:#4d5666}
 #ur-strip .ur-all{margin:12px 0 0;padding:10px 0 0;border-top:1px solid #d5d9e0}
