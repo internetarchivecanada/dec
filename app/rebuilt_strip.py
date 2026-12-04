@@ -15,7 +15,7 @@ To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a 
 import html as _html
 import re as _re
 
-VERSION = "3"
+VERSION = "4"
 HUB = "/usaid-rebuilt/"
 SEARCH = HUB + "search/"
 
@@ -28,6 +28,10 @@ GROUPS = [
             ("usaid-www", "USAID.gov as of January 19, 2025"),
             ("usaid-archives", "USAID’s 2012–2017 and 2017–2020 websites"),
             ("neglecteddiseases", "NeglectedDiseases.gov"),
+            ("feedthefuture", "FeedTheFuture.gov"),
+            ("pmi", "PMI.gov, the President’s Malaria Initiative website"),
+            ("usaid-blog", "USAID Impact blog, 2010–2018"),
+            ("usaid-stories", "USAID Stories, 2015–2021"),
         ],
     ),
     (
