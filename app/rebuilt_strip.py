@@ -15,7 +15,7 @@ To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a 
 import html as _html
 import re as _re
 
-VERSION = "8"
+VERSION = "9"
 HUB = "/usaid-rebuilt/"
 SEARCH = HUB + "search/"
 
@@ -60,6 +60,24 @@ GROUPS = [
             ("marketlinks", "Marketlinks"),
             ("resiliencelinks", "ResilienceLinks"),
             ("urban-links", "Urban Links"),
+        ],
+    ),
+    (
+        "Mission and program sites",
+        [
+            ("albania", "USAID/Albania"),
+            ("ukraine", "USAID/Ukraine"),
+            ("georgia", "USAID/Georgia"),
+            ("moldova", "USAID/Moldova"),
+            ("kenya", "USAID/Kenya"),
+            ("sa", "USAID/Southern Africa"),
+            ("haiti", "USAID/Haiti"),
+            ("philippines", "USAID/Philippines"),
+            ("afghanistan", "USAID/Afghanistan"),
+            ("belarus", "USAID/Belarus"),
+            ("partnerships", "USAID Global Partnerships"),
+            ("aidsfree", "AIDSFree"),
+            ("procurement", "USAID Procurement"),
         ],
     ),
     (
