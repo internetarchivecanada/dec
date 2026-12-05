@@ -15,7 +15,7 @@ To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a 
 import html as _html
 import re as _re
 
-VERSION = "6"
+VERSION = "7"
 HUB = "/usaid-rebuilt/"
 SEARCH = HUB + "search/"
 
@@ -41,8 +41,16 @@ GROUPS = [
         "Learning and knowledge sites",
         [
             ("usaidlearninglab", "USAID Learning Lab"),
+            ("agrilinks", "Agrilinks"),
+            ("biodiversitylinks", "BiodiversityLinks"),
+            ("climatelinks", "Climatelinks"),
+            ("drglinks", "DRGLinks"),
             ("edu-links", "EducationLinks"),
+            ("genderlinks", "GenderLinks"),
+            ("globalwaters", "Globalwaters.org"),
+            ("healthmarketlinks", "HealthMarketLinks"),
             ("land-links", "LandLinks"),
+            ("marketlinks", "Marketlinks"),
             ("resiliencelinks", "ResilienceLinks"),
             ("urban-links", "Urban Links"),
         ],
@@ -94,7 +102,10 @@ CSS = """
 #ur-strip .ur-panel a[aria-current]{color:#1d2430;font-weight:700}
 #ur-strip .ur-here{font-weight:400;color:#4d5666}
 #ur-strip .ur-all{margin:12px 0 0;padding:10px 0 0;border-top:1px solid #d5d9e0}
-@media (max-width:720px){#ur-strip .ur-tag{display:none}#ur-strip .ur-in{justify-content:space-between}}
+#ur-strip .ur-panel{max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain}
+#ur-strip .ur-grp{margin:0;padding:0}#ur-strip .ur-g{break-after:avoid}#ur-strip li{break-inside:avoid}
+@media (min-width:860px){#ur-strip .ur-panel{width:min(760px,calc(100vw - 32px))}#ur-strip .ur-cols{columns:2;column-gap:32px}}
+@media (max-width:720px){#ur-strip .ur-tag{display:none}#ur-strip .ur-in{justify-content:space-between}#ur-strip .ur-panel{max-height:calc(100vh - 108px)}}
 @media print{#ur-strip{display:none}}
 """
 
@@ -123,14 +134,16 @@ def html(here=""):
         '<p class="ur-tag">USAID’s websites, rebuilt from the Wayback Machine</p>',
         '<details><summary>All rebuilt sites</summary><div class="ur-panel">',
     ]
+    out.append('<div class="ur-cols">')
     for heading, items in GROUPS:
-        out.append(f'<p class="ur-g">{e(heading)}</p><ul>')
+        out.append(f'<div class="ur-grp"><p class="ur-g">{e(heading)}</p><ul>')
         for key, name in items:
             if key == here:
                 out.append(f'<li><a href="/{key}/" aria-current="true">{e(name)} <span class="ur-here">(this site)</span></a></li>')
             else:
                 out.append(f'<li><a href="/{key}/">{e(name)}</a></li>')
-        out.append("</ul>")
+        out.append("</ul></div>")
+    out.append("</div>")
     out.append(f'<p class="ur-all"><a href="{HUB}">All rebuilt sites on one page</a></p>')
     out.append(f'</div></details><a class="ur-search" href="{SEARCH}">Search all of them</a></div>{SCRIPT}</nav>')
     return "".join(out)
