@@ -15,7 +15,7 @@ To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a 
 import html as _html
 import re as _re
 
-VERSION = "14"
+VERSION = "15"
 HUB = "/usaid-rebuilt/"
 SEARCH = HUB + "search/"
 
@@ -85,6 +85,21 @@ GROUPS = [
             ("actntdswest", "Act to End NTDs | West"),
             ("c-changeprogram", "C-Change"),
             ("qaproject", "Quality Assurance Project"),
+            ("pvo", "U.S. PVO Registry"),
+            ("trainethelp", "TraiNet Help"),
+            ("africastories", "USAID in Africa: Success Stories"),
+            ("africaphotos", "USAID in Africa: Photo Library"),
+            ("ict", "ICT@USAID"),
+            ("forward", "USAID Forward"),
+            ("50th", "USAID’s 50th Anniversary"),
+            ("hurricane", "USAID Hurricane Relief"),
+            ("ghiqc", "USAID Global Health IQCs"),
+            ("5thbday", "Every Child Deserves a 5th Birthday"),
+            ("africanstrategies4health", "African Strategies for Health"),
+            ("stoppingassuccess", "Stopping As Success"),
+            ("swpwater", "Sustainable Water Partnership"),
+            ("usaidlea", "Leer y Aprender"),
+            ("ccmcentral", "CCM Central"),
             ("egateg", "USAID Economic Growth"),
         ],
     ),
@@ -134,6 +149,21 @@ GROUPS = [
             ("azerbaijan", "USAID/Azerbaijan"),
             ("jordan", "USAID/Jordan"),
             ("jamaica", "USAID/Jamaica"),
+            ("srilanka", "USAID/Sri Lanka"),
+            ("bolivia", "USAID/Bolivia"),
+            ("madagascar", "USAID/Madagascar"),
+            ("peru", "USAID/Peru"),
+            ("mali", "USAID/Mali"),
+            ("bosnia", "USAID/Bosnia and Herzegovina"),
+            ("tanzania", "USAID/Tanzania"),
+            ("ghana", "USAID/Ghana"),
+            ("zambia", "USAID/Zambia"),
+            ("croatia", "USAID/Croatia"),
+            ("lebanon", "USAID/Lebanon"),
+            ("uganda", "USAID/Uganda"),
+            ("rwanda", "USAID/Rwanda"),
+            ("rcsa", "USAID Regional Center for Southern Africa"),
+            ("projects-albania", "USAID/Albania Projects"),
         ],
     ),
     (
