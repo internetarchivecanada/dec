@@ -28,6 +28,23 @@ app.wsgi_app = Prefix(app.wsgi_app)
 _local = threading.local()
 
 
+_incomplete = (None, {})
+
+
+def incomplete():
+    """Codes whose saved file is known to be incomplete, from DATA/incomplete.json: {code: {size, why}}."""
+    global _incomplete
+    f = os.path.join(DATA, "incomplete.json")
+    try:
+        m = os.path.getmtime(f)
+    except OSError:
+        return {}
+    if _incomplete[0] != m:
+        with open(f) as fh:
+            _incomplete = (m, json.load(fh))
+    return _incomplete[1]
+
+
 def db():
     c = getattr(_local, "c", None)
     if c is None:
@@ -132,7 +149,7 @@ ORIG = {
     "tile-usaid-evaluations": ("USAID Evaluations", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
     "tile-pandemic-response": ("Pandemic Response", WBH + "20250116082531/https://dec.usaid.gov/dec/home/Default.aspx"),
 }
-app.jinja_env.globals.update(wb=wb, meta=meta, text_progress=text_progress, ocr_progress=ocr_progress, ORIG=ORIG)
+app.jinja_env.globals.update(incomplete=incomplete, wb=wb, meta=meta, text_progress=text_progress, ocr_progress=ocr_progress, ORIG=ORIG)
 
 
 def fts_query(q):
