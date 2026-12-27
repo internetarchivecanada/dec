@@ -15,7 +15,7 @@ To change it, edit it there and run `python3 tools/sync_strip.py`; never edit a 
 import html as _html
 import re as _re
 
-VERSION = "18"
+VERSION = "19"
 HUB = "/usaid-rebuilt/"
 SEARCH = HUB + "search/"
 
@@ -316,7 +316,9 @@ CSS = """
 #ur-strip a:hover,#ur-strip summary:hover{text-decoration:underline}
 #ur-strip a:focus-visible,#ur-strip summary:focus-visible{outline:2px solid #fff !important;outline-offset:2px !important;border-radius:2px}
 #ur-strip .ur-home{font-weight:700;font-size:17px}
-#ur-strip .ur-tag{color:#fff3ea;margin:0;flex:1 1 auto}
+#ur-strip .ur-gap{flex:1 1 auto}
+#ur-strip .ur-go{font-weight:600;border-bottom:2px solid transparent}
+#ur-strip .ur-go[aria-current]{border-bottom-color:#fff}
 #ur-strip summary,#ur-strip .ur-search{font-weight:600}
 #ur-strip details{position:static;margin:0}
 #ur-strip summary{cursor:pointer;list-style-position:inside}
@@ -332,7 +334,7 @@ CSS = """
 #ur-strip .ur-panel{max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain}
 #ur-strip .ur-grp{margin:0;padding:0}#ur-strip .ur-g{break-after:avoid}#ur-strip li{break-inside:avoid}
 @media (min-width:860px){#ur-strip .ur-panel{width:min(760px,calc(100vw - 32px))}#ur-strip .ur-cols{columns:2;column-gap:32px}}
-@media (max-width:720px){#ur-strip .ur-tag{display:none}#ur-strip .ur-in{justify-content:space-between}#ur-strip .ur-panel{max-height:calc(100vh - 108px)}}
+@media (max-width:720px){#ur-strip .ur-gap{display:none}#ur-strip .ur-in{justify-content:space-between}#ur-strip .ur-panel{max-height:calc(100vh - 108px)}}
 @media print{#ur-strip{display:none}}
 """
 
@@ -358,7 +360,13 @@ def html(here=""):
     out = [
         '<nav id="ur-strip" aria-label="USAID, Rebuilt" data-pagefind-ignore><div class="ur-in">',
         f'<a class="ur-home" href="{HUB}">USAID, Rebuilt</a>',
-        '<p class="ur-tag">USAID’s websites, rebuilt from the Wayback Machine</p>',
+    ]
+    for key, href, name, mine in (("websites", HUB + "websites.html", "Websites", here not in ("", "usaid", "library")),
+                                  ("library", "/usaid/library", "Documents", here == "library"),
+                                  ("usaid", "/usaid/", "Pages &amp; files", here == "usaid")):
+        out.append(f'<a class="ur-go" href="{href}"' + (' aria-current="true"' if mine else "") + f'>{name}</a>')
+    out += [
+        '<span class="ur-gap"></span>',
         '<details><summary>All rebuilt sites</summary><div class="ur-panel">',
     ]
     out.append('<div class="ur-cols">')
