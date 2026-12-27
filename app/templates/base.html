@@ -36,6 +36,7 @@ form.q{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 form.q input[type=search]{flex:1;min-width:220px;font-size:17px;padding:11px 13px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 form.q select{font-size:15px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:11px 18px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+@media (prefers-color-scheme:dark){.btn:not(.alt){color:#16171a}}
 .btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px}
