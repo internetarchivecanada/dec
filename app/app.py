@@ -1,6 +1,6 @@
 """DEC rebuilt: a catalogue of USAID's Development Experience Clearinghouse from Wayback Machine material.
 Flask + SQLite (FTS5). Served under a path prefix (X-Forwarded-Prefix)."""
-import json, os, re, sqlite3, threading
+import functools, json, os, re, sqlite3, threading
 from markupsafe import Markup, escape
 from flask import Flask, render_template, request, abort, redirect, g, url_for, send_file, jsonify
 import rebuilt_strip  # the shared "USAID, Rebuilt" bar; owned by the usaid-rebuilt repo, do not edit the copy here
@@ -8,6 +8,7 @@ import rebuilt_strip  # the shared "USAID, Rebuilt" bar; owned by the usaid-rebu
 DB = os.environ.get("DEC_DB", os.path.join(os.path.dirname(__file__), "..", "dec.db"))
 DATA = os.environ.get("DEC_DATA", "/Volumes/8tb-ext/data/dec")
 TEXTDB = os.path.join(DATA, "text.db")
+FACETS = os.environ.get("DEC_FACETS", os.path.join(os.path.dirname(DB), "facets.db"))  # tools/facets.py
 app = Flask(__name__)
 app.jinja_env.globals.update(rebuilt_css=Markup(rebuilt_strip.css_tag()), rebuilt_strip=Markup(rebuilt_strip.html("dec")))
 PER = 50
@@ -50,6 +51,8 @@ def db():
     if c is None:
         c = _local.c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, check_same_thread=False)
         c.row_factory = sqlite3.Row
+        if os.path.exists(FACETS):
+            c.execute("attach database ? as fx", (f"file:{FACETS}?mode=ro",))
     return c
 
 
@@ -226,8 +229,7 @@ def doc(code):
     return render_template("doc.html", r=r, x=extra([r["code"]]).get(r["code"]))
 
 
-@app.route("/browse")
-def browse():
+def by_series():
     """Browse by the first letters of the document ID (the library's numbering series)."""
     series = request.args.get("s", "")
     if not re.match(r"^[a-z0-9]{0,4}$", series.lower()):
@@ -245,6 +247,76 @@ def browse():
                         (len(series) + 1, series + "%")).fetchall() if len(series) < 4 else []
     return render_template("browse.html", series=series, rows=rows, total=total, page=page, per=PER, subs=subs,
                            ex=extra([r["code"] for r in rows]))
+
+
+def facet_from(country, topic, years, skip=""):
+    """FROM and WHERE for the documents that match the chosen country, topic and years."""
+    sql, args = " from docs d", []
+    if country and skip != "country":
+        sql += " join fx.country c on c.code=d.code and c.name=?"
+        args.append(country)
+    if topic and skip != "topic":
+        sql += " join fx.topic t on t.code=d.code and t.name=?"
+        args.append(topic)
+    if years and skip != "year":
+        sql += " join fx.year y on y.code=d.code and y.y between ? and ?"
+        args += years
+    return sql, args
+
+
+@functools.lru_cache(maxsize=2048)
+def facet_counts(kind, country, topic, years):
+    """[(value, documents)] for one menu, narrowed by what is chosen in the other two."""
+    sql, args = facet_from(country, topic, years, skip=kind)
+    col = {"country": "f.name", "topic": "f.name", "year": "f.y"}[kind]
+    order = {"country": "1", "topic": "2 desc", "year": "1 desc"}[kind]
+    join = f" join fx.{kind} f on f.code=d.code"
+    return tuple(tuple(r) for r in db().execute(f"select {col}, count(*){sql}{join} group by 1 order by {order}", args))
+
+
+def year_range(value):
+    """'1998' is one year, '1990s' a decade; anything else is no choice."""
+    m = re.fullmatch(r"(19[5-9]\d|20[0-2]\d)(s?)", value or "")
+    if not m or (m[2] and m[1][3] != "0"):
+        return ()
+    y = int(m[1])
+    return (y, y + 9) if m[2] else (y, y)
+
+
+@app.route("/browse")
+def browse():
+    """Browse by country, year and topic (tools/facets.py); by document ID series with ?s= or ?by=id."""
+    db()
+    if "s" in request.args or request.args.get("by") == "id" or not os.path.exists(FACETS):
+        return by_series()
+    known = dict(db().execute("select k, v from fx.meta").fetchall())
+    country = request.args.get("country", "")
+    topic = request.args.get("topic", "")
+    year = request.args.get("year", "")
+    years = year_range(year)
+    if country and country not in dict(facet_counts("country", "", "", ())):
+        abort(404)
+    if topic and topic not in dict(facet_counts("topic", "", "", ())):
+        abort(404)
+    if year and not years:
+        abort(404)
+    page = max(1, min(2000, int(request.args.get("page", 1) or 1)))
+    by_year = facet_counts("year", country, topic, ())
+    decades = {}
+    for y, n in by_year:
+        decades[y // 10 * 10] = decades.get(y // 10 * 10, 0) + n
+    rows, total = [], 0
+    if country or topic or years:
+        sql, args = facet_from(country, topic, years)
+        total = db().execute("select count(*)" + sql, args).fetchone()[0]
+        if not years:
+            sql += " left join fx.year y on y.code=d.code"
+        rows = db().execute(f"select d.*{sql} order by y.y desc, d.code desc limit ? offset ?",
+                            args + [PER, (page - 1) * PER]).fetchall()
+    return render_template("explore.html", known=known, country=country, topic=topic, year=year,
+                           countries=facet_counts("country", "", topic, years), topics=facet_counts("topic", country, "", years),
+                           years=by_year, decades=sorted(decades.items(), reverse=True), rows=rows, total=total,
+                           page=page, per=PER, ex=extra([r["code"] for r in rows]))
 
 
 @app.route("/thumb/<code>.jpg")

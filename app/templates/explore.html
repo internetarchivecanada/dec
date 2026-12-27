@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if country or topic or year %}{{ [country, topic, year]|select|join(', ') }} · {% endif %}Browse · DEC Rebuilt{% endblock %}
+{% block main %}
+<h1>Browse the library</h1>
+<p class="lead">Choose a country, a year or a topic, or combine them.</p>
+<form class="facets" action="{{ url_for('browse') }}">
+<label>Country<select name="country"><option value="">Any country</option>
+{% for name, n in countries %}<option value="{{ name }}"{% if name == country %} selected{% endif %}>{{ name }} ({{ n|n }})</option>{% endfor %}</select></label>
+<label>Year<select name="year"><option value="">Any year</option>
+<optgroup label="Decades">{% for d, n in decades %}<option value="{{ d }}s"{% if year == d ~ 's' %} selected{% endif %}>{{ d }}s ({{ n|n }})</option>{% endfor %}</optgroup>
+<optgroup label="Years">{% for y, n in years %}<option value="{{ y }}"{% if year == y|string %} selected{% endif %}>{{ y }} ({{ n|n }})</option>{% endfor %}</optgroup></select></label>
+<label>Topic<select name="topic"><option value="">Any topic</option>
+{% for name, n in topics %}<option value="{{ name }}"{% if name == topic %} selected{% endif %}>{{ name }} ({{ n|n }})</option>{% endfor %}</select></label>
+<button class="btn">Show documents</button>
+</form>
+{% if country or topic or year %}
+<p class="sans"><strong>{{ total|n }}</strong> document{{ '' if total == 1 else 's' }}{% if total > per %}, showing {{ (page-1)*per+1 }}–{{ [page*per, total]|min }}, newest first{% endif %}. <a href="{{ url_for('browse') }}">Clear</a></p>
+<ul class="res">{% for r in rows %}{% include "_row.html" %}{% endfor %}</ul>
+{% if total > per %}<div class="pager">{% if page > 1 %}<a href="{{ url_for('browse', country=country or None, year=year or None, topic=topic or None, page=page-1) }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ ((total + per - 1) // per)|n }}</span>{% if page*per < total and page < 2000 %}<a href="{{ url_for('browse', country=country or None, year=year or None, topic=topic or None, page=page+1) }}">Next →</a>{% endif %}</div>{% endif %}
+{% else %}
+<h2>Topics</h2>
+<div class="chips">{% for name, n in topics %}<a href="{{ url_for('browse', topic=name) }}">{{ name }} ({{ n|n }})</a>{% endfor %}</div>
+<h2>Countries</h2>
+<div class="chips">{% for name, n in countries %}<a href="{{ url_for('browse', country=name) }}">{{ name }} ({{ n|n }})</a>{% endfor %}</div>
+<h2>Decades</h2>
+<div class="chips">{% for d, n in decades %}<a href="{{ url_for('browse', year=d ~ 's') }}">{{ d }}s ({{ n|n }})</a>{% endfor %}</div>
+{% endif %}
+<p class="sans" style="color:var(--mut);font-size:13px;margin-top:28px">USAID’s catalogue did not record a country or topic. We worked them out from each title, and the year from the first pages, the title or the catalogue, so some documents are missed or mislabelled. Of {{ known.docs|n }} documents, {{ known.country|n }} name a country, {{ known.year|n }} a year and {{ known.topic|n }} a topic. <a href="{{ url_for('browse', by='id') }}">Browse by document ID</a> to see them all.</p>
+{% endblock %}
